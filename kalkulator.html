@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator ROAS TikTok - Cyberpunk Edition</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&display=swap');
+
+        :root {
+            --bg-dark: #0a0a0a;
+            --panel-bg: #141414;
+            --neon-green: #00ff66;
+            --neon-yellow: #fcee0a;
+            --neon-cyan: #00f3ff;
+            --neon-red: #ff003c;
+            --text-main: #e0e0e0;
+            --text-muted: #888;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Rajdhani', sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 255, 102, 0.05), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(0, 243, 255, 0.05), transparent 25%);
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .header {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--neon-cyan);
+            padding-bottom: 15px;
+            box-shadow: 0 10px 20px -10px rgba(0, 243, 255, 0.2);
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+        }
+
+        .panel.input-panel::before { background: var(--neon-yellow); box-shadow: 0 0 10px var(--neon-yellow); }
+        .panel.result-panel::before { background: var(--neon-green); box-shadow: 0 0 10px var(--neon-green); }
+
+        h2 {
+            margin-top: 0;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px dashed #444;
+            padding-bottom: 10px;
+        }
+
+        .input-panel h2 { color: var(--neon-yellow); }
+        .result-panel h2 { color: var(--neon-green); }
+
+        .form-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #222;
+        }
+
+        .form-group label {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .prefix, .suffix {
+            color: var(--text-muted);
+            font-size: 1rem;
+            padding: 0 8px;
+            background: #222;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            border: 1px solid #444;
+        }
+
+        .prefix { border-right: none; border-radius: 4px 0 0 4px; }
+        .suffix { border-left: none; border-radius: 0 4px 4px 0; }
+
+        input[type="number"] {
+            background: #000;
+            border: 1px solid #444;
+            color: var(--neon-yellow);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            height: 32px;
+            width: 100px;
+            text-align: right;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--neon-yellow);
+            box-shadow: 0 0 8px rgba(252, 238, 10, 0.3);
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #222;
+            font-size: 1.1rem;
+        }
+
+        .result-row .value {
+            font-weight: 700;
+            color: var(--neon-green);
+            text-shadow: 0 0 5px rgba(0, 255, 102, 0.4);
+        }
+
+        .highlight {
+            background: rgba(0, 243, 255, 0.1);
+            border: 1px solid var(--neon-cyan);
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+        
+        .highlight .value { color: var(--neon-cyan); text-shadow: 0 0 8px rgba(0, 243, 255, 0.6); font-size: 1.3rem;}
+
+        .danger { color: var(--neon-red) !important; text-shadow: 0 0 5px rgba(255, 0, 60, 0.4) !important; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Kalkulator Target ROAS</h1>
+    </div>
+
+    <div class="panel input-panel">
+        <h2>Data Input</h2>
+        
+        <div class="form-group">
+            <label>HPP</label>
+            <div class="input-wrapper">
+                <span class="prefix">Rp</span>
+                <input type="number" id="hpp" value="26000" oninput="calculate()">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Harga Jual</label>
+            <div class="input-wrapper">
+                <span class="prefix">Rp</span>
+                <input type="number" id="harga_jual" value="43000" oninput="calculate()">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Diskon</label>
+            <div class="input-wrapper">
+                <span class="prefix">Rp</span>
+                <input type="number" id="diskon" value="0" oninput="calculate()">
+            </div>
+        </div>
+        
+        <br>
+        <div class="form-group">
+            <label>Komisi Platform</label>
+            <div class="input-wrapper">
+                <input type="number" id="komisi_platform" value="8.00" step="0.01" oninput="calculate()">
+                <span class="suffix">%</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Komisi Dinamis</label>
+            <div class="input-wrapper">
+                <input type="number" id="komisi_dinamis" value="5.00" step="0.01" oninput="calculate()">
+                <span class="suffix">%</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Cashback Bonus</label>
+            <div class="input-wrapper">
+                <input type="number" id="cashback" value="3.50" step="0.01" oninput="calculate()">
+                <span class="suffix">%</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Biaya Pemrosesan</label>
+            <div class="input-wrapper">
+                <span class="prefix">Rp</span>
+                <input type="number" id="biaya_pemrosesan" value="1250" oninput="calculate()">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Affiliasi</label>
+            <div class="input-wrapper">
+                <input type="number" id="affiliasi" value="5.00" step="0.01" oninput="calculate()">
+                <span class="suffix">%</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Operasional</label>
+            <div class="input-wrapper">
+                <input type="number" id="operasional" value="0.00" step="0.01" oninput="calculate()">
+                <span class="suffix">%</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Reture</label>
+            <div class="input-wrapper">
+                <input type="number" id="reture" value="0.00" step="0.01" oninput="calculate()">
+                <span class="suffix">%</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Budget Iklan / ACOS</label>
+            <div class="input-wrapper">
+                <input type="number" id="budget_iklan" value="6.81" step="0.01" oninput="calculate()">
+                <span class="suffix">%</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel result-panel">
+        <h2>Hasil Kalkulasi</h2>
+        
+        <div class="result-row">
+            <span>Harga Final Setelah Diskon</span>
+            <span class="value" id="res_harga_final">Rp 0</span>
+        </div>
+        <div class="result-row">
+            <span>Margin Profit Dasar</span>
+            <span class="value" id="res_margin">0% (Rp 0)</span>
+        </div>
+        <div class="result-row">
+            <span>Total Potongan Biaya (Rp)</span>
+            <span class="value danger" id="res_potongan">-Rp 0</span>
+        </div>
+        <div class="result-row">
+            <span>Profit Sebelum Iklan</span>
+            <span class="value" id="res_profit_kotor">Rp 0</span>
+        </div>
+        <div class="result-row">
+            <span>Biaya Iklan (Rp)</span>
+            <span class="value danger" id="res_iklan_rp">-Rp 0</span>
+        </div>
+
+        <div class="highlight" style="margin-top: 25px;">
+            <div class="result-row" style="border:none; margin:0; padding:4px 0;">
+                <span>ROAS BEP / IMPAS</span>
+                <span class="value danger" id="res_roas_bep" style="font-size: 1.5rem;">0.00</span>
+            </div>
+            <div class="result-row" style="border:none; margin:0; padding:4px 0;">
+                <span>TARGET ROAS IDEAL</span>
+                <span class="value" id="res_roas_ideal" style="font-size: 1.5rem; color: var(--neon-yellow); text-shadow: 0 0 5px var(--neon-yellow);">0.00</span>
+            </div>
+        </div>
+
+        <div class="highlight">
+            <div class="result-row" style="border:none; margin:0; padding:4px 0;">
+                <span>Potensi Keuntungan Bersih</span>
+                <span class="value" id="res_laba_rp" style="font-size: 1.5rem;">Rp 0</span>
+            </div>
+            <div class="result-row" style="border:none; margin:0; padding:4px 0;">
+                <span>Persentase Keuntungan</span>
+                <span class="value" id="res_laba_pct">0.00%</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function formatRp(angka) {
+        return "Rp " + new Intl.NumberFormat('id-ID').format(Math.round(angka));
+    }
+
+    function calculate() {
+        // Ambil nilai input dasar
+        const hpp = parseFloat(document.getElementById('hpp').value) || 0;
+        const hargaJual = parseFloat(document.getElementById('harga_jual').value) || 0;
+        const diskon = parseFloat(document.getElementById('diskon').value) || 0;
+        
+        // Harga Final
+        const hargaFinal = hargaJual - diskon;
+        document.getElementById('res_harga_final').innerText = formatRp(hargaFinal);
+
+        // Margin Dasar
+        const marginRp = hargaFinal - hpp;
+        const marginPct = hargaFinal ? (marginRp / hargaFinal) * 100 : 0;
+        document.getElementById('res_margin').innerText = `${marginPct.toFixed(2)}% (${formatRp(marginRp)})`;
+
+        // Ambil persentase potongan
+        const komisiPlatform = parseFloat(document.getElementById('komisi_platform').value) || 0;
+        const komisiDinamis = parseFloat(document.getElementById('komisi_dinamis').value) || 0;
+        const cashback = parseFloat(document.getElementById('cashback').value) || 0;
+        const biayaPemrosesan = parseFloat(document.getElementById('biaya_pemrosesan').value) || 0;
+        const affiliasi = parseFloat(document.getElementById('affiliasi').value) || 0;
+        const operasional = parseFloat(document.getElementById('operasional').value) || 0;
+        const reture = parseFloat(document.getElementById('reture').value) || 0;
+
+        // Kalkulasi nilai Rp Potongan
+        const valKomisiPlatform = (komisiPlatform / 100) * hargaFinal;
+        const valKomisiDinamis = (komisiDinamis / 100) * hargaFinal;
+        const valCashback = (cashback / 100) * hargaFinal;
+        const valAffiliasi = (affiliasi / 100) * hargaFinal;
+        const valOperasional = (operasional / 100) * hargaFinal;
+        const valReture = (reture / 100) * hargaFinal;
+
+        const totalPotongan = valKomisiPlatform + valKomisiDinamis + valCashback + biayaPemrosesan + valAffiliasi + valOperasional + valReture;
+        document.getElementById('res_potongan').innerText = "-" + formatRp(totalPotongan);
+
+        // Profit Sebelum Iklan
+        const profitSebelumIklan = marginRp - totalPotongan;
+        document.getElementById('res_profit_kotor').innerText = formatRp(profitSebelumIklan);
+
+        // Budget Iklan
+        const budgetIklanPct = parseFloat(document.getElementById('budget_iklan').value) || 0;
+        const budgetIklanRp = (budgetIklanPct / 100) * hargaFinal;
+        document.getElementById('res_iklan_rp').innerText = "-" + formatRp(budgetIklanRp);
+
+        // ROAS
+        const roasBep = profitSebelumIklan > 0 ? (hargaFinal / profitSebelumIklan) : 0;
+        const roasIdeal = budgetIklanRp > 0 ? (hargaFinal / budgetIklanRp) : 0;
+        
+        document.getElementById('res_roas_bep').innerText = roasBep.toFixed(2);
+        document.getElementById('res_roas_ideal').innerText = roasIdeal.toFixed(2);
+
+        // Keuntungan Bersih (Potensi)
+        const untungBersihRp = profitSebelumIklan - budgetIklanRp;
+        const untungBersihPct = hargaFinal ? (untungBersihRp / hargaFinal) * 100 : 0;
+
+        document.getElementById('res_laba_rp').innerText = formatRp(untungBersihRp);
+        document.getElementById('res_laba_pct').innerText = untungBersihPct.toFixed(2) + "%";
+    }
+
+    // Jalankan kalkulasi pertama kali saat halaman dimuat
+    window.onload = calculate;
+</script>
+
+</body>
+</html>
